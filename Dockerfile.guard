@@ -1,0 +1,19 @@
+# Realtime guard server (WebSocket) — deploy to Render / Fly / Railway.
+# The Next.js app deploys separately (Vercel). A WebSocket server cannot run
+# on serverless, which is why this is its own container.
+FROM oven/bun:1
+
+WORKDIR /app
+
+# Install deps first (better layer caching)
+COPY package.json bun.lock* ./
+RUN bun install
+
+# App source
+COPY . .
+
+ENV NODE_ENV=production
+# Host injects PORT; guard-server reads process.env.PORT.
+EXPOSE 3030
+
+CMD ["bun", "run", "guard-server"]
